@@ -1,0 +1,54 @@
+name: Build and test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --config Release
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
+      - name: Package Linux
+        if: runner.os == 'Linux'
+        run: cmake -E tar cf lab5-linux.zip --format=zip build/lab5 build/lab5_tests
+      - name: Package Windows
+        if: runner.os == 'Windows'
+        run: >-
+          cmake -E tar cf lab5-windows.zip --format=zip
+          build/Release/lab5.exe build/Release/lab5_tests.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lab5-${{ runner.os }}
+          path: lab5-*.zip
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release create "${{ github.ref_name }}" artifacts/*.zip
+          --repo "${{ github.repository }}"
+          --title "${{ github.ref_name }}" --generate-notes

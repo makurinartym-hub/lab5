@@ -1,0 +1,20 @@
+$ g++ -std=c++20 -g -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude tests/tests.cpp -o build/lab5_sanitized
+$ ASAN_OPTIONS=detect_leaks=0 ./build/lab5_sanitized
+[OK] unique_empty
+[OK] unique_raw
+[OK] unique_scope
+[OK] unique_move
+[OK] unique_release
+[OK] unique_reset
+[OK] unique_swap
+[OK] unique_operators
+[OK] unique_deleter
+[OK] shared_empty
+[OK] shared_raw
+[OK] shared_copy
+[OK] shared_move
+[OK] shared_lifetime
+[OK] shared_reset_swap
+[OK] shared_self_assignment
+[OK] exception_safety
+Passed: 17
